@@ -1,0 +1,14 @@
+.poll-results { margin-top: 28px; }
+.results-toolbar, .topic-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.results-toolbar { flex-wrap: wrap; }
+.results-toolbar h2 { margin: 0; }
+.topic-totals { list-style: none; padding: 0; margin: 24px 0; }
+.topic-totals li { margin-bottom: 22px; font-size: 14px; line-height: 1.5; }
+.topic-heading strong { flex: none; font-variant-numeric: tabular-nums; color: #715333; }
+.vote-track { margin-top: 9px; height: 9px; border-radius: 5px; background: #eae1d3; overflow: hidden; }
+.vote-track span { display: block; height: 100%; background: #967344; border-radius: inherit; }
+h3 { margin-top: 32px; font-size: 16px; }
+.question-card { margin: 12px 0; padding: 16px; border: 1px solid #d7cbb8; border-radius: 7px; background: #fffdf9; overflow-wrap: anywhere; }
+.question-card p { margin: 0 0 12px; font-size: 14px; line-height: 1.7; }
+.question-card small { color: #726c60; font-size: 11px; }
+@media(max-width: 480px) { .topic-heading { align-items: flex-start; gap: 10px; font-size: 13px; } }

@@ -5,12 +5,13 @@ import { RouterLink } from '@angular/router';
 import { ORGANIZER_CLIENT } from './organizer-client';
 import { FestivalResponse, materialTotals, materialsCsv, responsesCsv } from './organizer-data';
 import { loadResponses } from './organizer-loader';
+import { CharlaResults } from './charla-results';
 
 type View = 'checking' | 'signed-out' | 'forbidden' | 'ready' | 'error';
 
 @Component({
   selector: 'app-organizer-dashboard',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, CharlaResults],
   templateUrl: './organizer-dashboard.html',
   styleUrl: './organizer-dashboard.css',
 })
@@ -24,7 +25,7 @@ export class OrganizerDashboard {
   protected readonly message = signal('');
   protected readonly account = signal('');
   protected readonly authBusy = signal(false);
-  protected readonly tab = signal<'responses' | 'materials'>('responses');
+  protected readonly tab = signal<'responses' | 'materials' | 'charla'>('responses');
   protected readonly materials = computed(() => materialTotals(this.responses()));
   protected readonly difficultyCount = computed(() => this.responses().filter(row => row.playability === 'Con dificultad' || row.playability === 'No').length);
   protected readonly accessoryCount = computed(() => this.responses().filter(row => row.accessories.length > 0).length);
@@ -127,7 +128,8 @@ export class OrganizerDashboard {
     } finally { this.authBusy.set(false); }
   }
 
-  protected exportCsv(kind: 'responses' | 'materials'): void {
+  protected exportCsv(kind: 'responses' | 'materials' | 'charla'): void {
+    if (kind === 'charla') return;
     if (this.view() !== 'ready' || this.responses().length === 0) return;
     const content = kind === 'responses' ? responsesCsv(this.responses()) : materialsCsv(this.materials());
     const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));

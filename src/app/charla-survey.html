@@ -1,0 +1,47 @@
+<header class="poll-header">
+  <span class="brand-mark" aria-hidden="true">III</span>
+  <div><strong>Festival Internacional de Fagot</strong><span>y Música de Cámara · Sin fronteras</span></div>
+</header>
+<main class="poll-shell">
+  @if (status() === 'success') {
+    <section class="poll-card confirmation" role="status" aria-labelledby="thanks-title">
+      <span class="success-mark" aria-hidden="true">✓</span>
+      <p class="eyebrow">RESPUESTA RECIBIDA</p>
+      <h1 id="thanks-title">Gracias por compartir tus intereses.</h1>
+      <p>Tu respuesta nos ayudará a preparar el encuentro sobre el fagot.</p>
+      <a routerLink="/">Volver a la página del festival</a>
+    </section>
+  } @else {
+    <section class="poll-card" aria-labelledby="poll-title">
+      <p class="eyebrow">ENCUENTRO SOBRE EL FAGOT · 1 MINUTO</p>
+      <h1 id="poll-title">¿Qué te gustaría trabajar?</h1>
+      <p class="intro">Ayúdanos a elegir los temas para este bloque del festival. Solo son dos preguntas; no necesitas volver a completar el cuestionario de tu instrumento.</p>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <fieldset [disabled]="status() === 'sending'" aria-describedby="topics-help selection-count">
+          <legend><span>01</span> ¿Qué temas te interesan más? <small>Obligatorio</small></legend>
+          <p id="topics-help" class="help">Elige uno o dos temas.</p>
+          <div class="topic-options">
+            @for (topic of topics; track topic.value) {
+              <label class="topic-option" [class.chosen]="selected().includes(topic.value)">
+                <input type="checkbox" [value]="topic.value" [checked]="selected().includes(topic.value)"
+                  [disabled]="selected().length >= 2 && !selected().includes(topic.value)"
+                  (change)="toggleTopic(topic.value, $event)" />
+                <span>{{ topic.label }}</span>
+              </label>
+            }
+          </div>
+          <p id="selection-count" class="help" role="status">{{ selected().length }} de 2 temas seleccionados</p>
+        </fieldset>
+        <div class="question-field">
+          <label for="charla-question"><span>02</span> ¿Qué duda o problema concreto te gustaría que abordáramos? <small>Opcional</small></label>
+          <p id="question-help" class="help">Puedes describir una situación con tu propio instrumento o proponer otro tema.</p>
+          <textarea id="charla-question" formControlName="question" rows="3" maxlength="1000" aria-describedby="question-help" [readOnly]="status() === 'sending'"></textarea>
+        </div>
+        @if (message()) { <p class="error-message" role="alert">{{ message() }}</p> }
+        <button class="submit-button" type="submit" [disabled]="status() === 'sending'">{{ status() === 'sending' ? 'Enviando…' : 'Enviar mis preferencias' }}</button>
+        <p class="privacy-note">No pedimos tu nombre ni correo electrónico. Evita incluir datos personales en tu pregunta.</p>
+      </form>
+    </section>
+  }
+  <footer>III Festival Internacional de Fagot y Música de Cámara<br>La Serena, Chile · 13 al 19 de diciembre de 2026</footer>
+</main>

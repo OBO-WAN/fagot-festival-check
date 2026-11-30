@@ -1,0 +1,26 @@
+<section aria-label="Resultados de la encuesta del encuentro" class="poll-results">
+  <div class="results-toolbar"><h2>Preferencias recibidas</h2><button class="quiet-button" type="button" (click)="refresh()" [disabled]="state() === 'loading'">Actualizar preferencias</button></div>
+  @if (state() === 'loading') {
+    <p role="status">Cargando las preferencias…</p>
+  } @else if (state() === 'error') {
+    <p class="error-message" role="alert">No se pudieron cargar las preferencias. Comprueba que la encuesta esté habilitada e inténtalo de nuevo.</p>
+  } @else {
+    <p class="section-note"><strong>{{ rows().length }} respuestas</strong> · Cada envío puede elegir hasta dos temas. Los porcentajes se calculan sobre el número de respuestas, por lo que pueden sumar más del 100 %.</p>
+    @if (rows().length === 0) {
+      <p>Aún no hay preferencias recibidas.</p>
+    } @else {
+      <ol class="topic-totals">
+        @for (topic of totals(); track topic.value) {
+          <li><div class="topic-heading"><span>{{ topic.label }}</span><strong>{{ topic.votes }} · {{ topic.percentage }} %</strong></div><div class="vote-track" aria-hidden="true"><span [style.width.%]="topic.percentage"></span></div></li>
+        }
+      </ol>
+      <button class="quiet-button" type="button" (click)="exportCsv()">Exportar preferencias (CSV)</button>
+      <h3>Dudas y necesidades concretas</h3>
+      @if (questions().length === 0) { <p>No se han añadido preguntas.</p> }
+      @for (row of questions(); track row.id) {
+        <article class="question-card"><p class="preserve-lines">{{ row.question }}</p><small>{{ row.createdAt | date:'dd/MM/yyyy HH:mm' }} · {{ row.id }}</small></article>
+      }
+    }
+    <p class="dashboard-note">Esta encuesta no solicita nombres ni correos. Se cuenta cada envío, incluidos los repetidos. Las fechas se muestran en la hora local de este dispositivo.</p>
+  }
+</section>

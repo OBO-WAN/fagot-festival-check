@@ -5,6 +5,7 @@ import { appConfig } from './app.config';
 const serverConfig: ApplicationConfig = {
   providers: [provideServerRendering(withRoutes([
     { path: '', renderMode: RenderMode.Prerender },
+    { path: 'charla', renderMode: RenderMode.Prerender },
     { path: 'organizacion', renderMode: RenderMode.Prerender },
     { path: '**', renderMode: RenderMode.Client },
   ]))],
