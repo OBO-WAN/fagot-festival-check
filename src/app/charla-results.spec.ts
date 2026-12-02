@@ -5,7 +5,7 @@ import { CharlaResults } from './charla-results';
 describe('Private poll results', () => {
   let client: any;
   beforeEach(() => {
-    const query: any = { select: () => query, order: () => query, limit: () => query, then: (resolve: any) => Promise.resolve({ data: [{ id: '00000000-0000-0000-0000-000000000001', created_at: '2026-11-30T12:00:00Z', topics: ['maintenance', 'comfort'], question: '<img src=x onerror=alert(1)>' }], error: null }).then(resolve) };
+    const query: any = { select: () => query, order: () => query, limit: () => query, then: (resolve: any) => Promise.resolve({ data: [{ id: '00000000-0000-0000-0000-000000000001', created_at: '2026-11-30T12:00:00Z', topics: ['first-aid', 'common-problems'], question: '<img src=x onerror=alert(1)>' }], error: null }).then(resolve) };
     client = { rpc: vi.fn().mockResolvedValue({ data: true, error: null }), from: vi.fn(() => query) };
     TestBed.configureTestingModule({ imports: [CharlaResults], providers: [{ provide: ORGANIZER_CLIENT, useValue: client }] });
   });
@@ -26,7 +26,7 @@ describe('Private poll results', () => {
     const fixture = await render();
     const host: HTMLElement = fixture.nativeElement;
     expect(client.from).toHaveBeenCalledWith('festival_charla');
-    expect(host.querySelectorAll('.topic-totals li')).toHaveLength(6);
+    expect(host.querySelectorAll('.topic-totals li')).toHaveLength(3);
     expect(host.textContent).toContain('1 · 100 %');
     expect(host.querySelector('img')).toBeNull();
     expect(host.textContent).toContain('<img src=x onerror=alert(1)>');

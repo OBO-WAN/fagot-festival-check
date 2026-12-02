@@ -2,6 +2,8 @@
 
 The new `/charla` page shares the existing festival branding, hosting and Supabase project. It asks only which one or two topics interest the participant and an optional specific question (up to 1000 characters). It does not ask for a name/email or require the original form again. Answers are stored separately in `public.festival_charla`; they are not linked to the original instrument responses.
 
+The three offered choices are bassoon first aid, common instrument problems, and another topic. Rerun `charla-survey.sql` if you enabled the earlier six-choice preview: it accepts the new `first-aid` topic and restricts new submissions to these three choices. Existing answers retain their original meaning; removed choices appear in private results only when they have saved votes, marked **opción anterior**.
+
 ## Enable and test
 
 1. Run [charla-survey.sql](charla-survey.sql) in the same Supabase project's SQL Editor. The existing private organizer setup must already be installed. This creates the poll table with anonymous insert access and read access for the existing approved organizer account.

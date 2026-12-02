@@ -22,6 +22,12 @@ describe('Short participant poll', () => {
     const host: HTMLElement = fixture.nativeElement;
     expect(host.querySelectorAll('input[type=email],input[type=password],iframe')).toHaveLength(0);
     const choices = host.querySelectorAll<HTMLInputElement>('input[type=checkbox]');
+    expect(choices).toHaveLength(3);
+    expect(host.textContent).toContain('Primeros auxilios para el fagot');
+    expect(host.textContent).not.toContain('Limpieza y mantenimiento');
+    expect(host.textContent).not.toContain('Cañas y tudeles');
+    expect(host.textContent).not.toContain('Correas, apoyos');
+    expect(host.textContent).not.toContain('Qué revisar al elegir');
     choices[0].click(); choices[1].click(); fixture.detectChanges();
     expect(choices[2].disabled).toBe(true);
     expect(choices[0].disabled).toBe(false);
@@ -43,7 +49,7 @@ describe('Short participant poll', () => {
     submit(fixture.nativeElement);
     await fixture.whenStable(); fixture.detectChanges();
     expect(from).toHaveBeenCalledWith('festival_charla');
-    expect(insert).toHaveBeenCalledWith({ topics: ['maintenance'], question: 'Una duda concreta' });
+    expect(insert).toHaveBeenCalledWith({ topics: ['first-aid'], question: 'Una duda concreta' });
     expect(fixture.nativeElement.textContent).toContain('Gracias por compartir tus intereses');
     expect(fixture.nativeElement.querySelector('form')).toBeNull();
   });

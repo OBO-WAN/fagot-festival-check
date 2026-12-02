@@ -34,21 +34,21 @@ describe('Short poll database permissions and constraints', { concurrency: false
 
   it('accepts anonymous one/two-topic answers and optional questions, without read/change rights', async () => {
     await asRole('anon', null, async () => {
-      await db.query('insert into public.festival_charla(topics) values ($1)', [['maintenance']]);
-      await db.query('insert into public.festival_charla(topics,question) values ($1,$2)', [['reeds-bocals', 'comfort'], 'Mi pregunta']);
+      await db.query('insert into public.festival_charla(topics) values ($1)', [['first-aid']]);
+      await db.query('insert into public.festival_charla(topics,question) values ($1,$2)', [['common-problems', 'other'], 'Mi pregunta']);
       await denied(db.query('select * from public.festival_charla'));
       await denied(db.query("update public.festival_charla set question='Changed'"));
       await denied(db.query('delete from public.festival_charla'));
-      await denied(db.query('insert into public.festival_charla(id,topics) values ($1,$2)', [other, ['maintenance']]));
+      await denied(db.query('insert into public.festival_charla(id,topics) values ($1,$2)', [other, ['first-aid']]));
     });
   });
 
   it('rejects missing, duplicated, unknown, excessive, null and unusual array selections or oversized questions', async () => {
     await asRole('anon', null, async () => {
-      for (const topics of [[], ['maintenance', 'maintenance'], ['unknown'], ['maintenance', 'comfort', 'other'], [null], [['maintenance']]]) {
+      for (const topics of [[], ['first-aid', 'first-aid'], ['unknown'], ['first-aid', 'common-problems', 'other'], ['maintenance'], ['reeds-bocals'], ['comfort'], ['choosing-instrument'], [null], [['first-aid']]]) {
         await assert.rejects(db.query('insert into public.festival_charla(topics) values ($1::text[])', [topics]));
       }
-      await assert.rejects(db.query("insert into public.festival_charla(topics) values ('[0:1]={maintenance,maintenance}'::text[])"));
+      await assert.rejects(db.query("insert into public.festival_charla(topics) values ('[0:1]={first-aid,first-aid}'::text[])"));
       await assert.rejects(db.query('insert into public.festival_charla(topics,question) values ($1,$2)', [['other'], 'x'.repeat(1001)]));
     });
   });
@@ -56,7 +56,7 @@ describe('Short poll database permissions and constraints', { concurrency: false
   it('permits reads only for the bound organizer and no client-side edits for that organizer', async () => {
     await asRole('authenticated', owner, async () => {
       assert.equal((await db.query('select * from public.festival_charla')).rows.length, 2);
-      await denied(db.query("insert into public.festival_charla(topics) values ('{maintenance}')"));
+      await denied(db.query("insert into public.festival_charla(topics) values ('{first-aid}')"));
       await denied(db.query("update public.festival_charla set question='Changed'"));
       await denied(db.query('delete from public.festival_charla'));
     });
@@ -75,6 +75,21 @@ describe('Short poll database permissions and constraints', { concurrency: false
     await asRole('authenticated', owner, async () => {
       assert.equal((await db.query('select public.festival_organizer_access() as allowed')).rows[0].allowed, true);
       assert.equal((await db.query('select * from public.festival_intake')).rows.length, 1);
+    });
+  });
+
+  it('upgrades an earlier topic constraint without discarding or relabeling earlier answers', async () => {
+    await db.exec(`
+      alter table public.festival_charla drop constraint festival_charla_topics_check;
+      alter table public.festival_charla add constraint festival_charla_topics_check
+        check (topics <@ array['maintenance','common-problems','reeds-bocals','comfort','choosing-instrument','other']::text[]) not valid;
+    `);
+    const previous = (await db.query('insert into public.festival_charla(topics,question) values ($1,$2) returning id', [['maintenance', 'comfort'], 'Earlier preview'])).rows[0];
+    await db.exec(migration);
+    assert.deepEqual((await db.query('select topics from public.festival_charla where id=$1', [previous.id])).rows[0].topics, ['maintenance', 'comfort']);
+    await asRole('anon', null, async () => {
+      await db.query('insert into public.festival_charla(topics) values ($1)', [['first-aid']]);
+      await denied(db.query('insert into public.festival_charla(topics) values ($1)', [['maintenance']]));
     });
   });
 
