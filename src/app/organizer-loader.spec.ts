@@ -1,5 +1,5 @@
 import { SupabaseClient } from '@supabase/supabase-js';
-import { loadResponses } from './organizer-loader';
+import { loadCharlaResponses, loadResponses } from './organizer-loader';
 
 function record(index: number) {
   return { id: `00000000-0000-0000-0000-${String(index).padStart(12, '0')}`, created_at: '2026-10-07T06:00:00.123456+00:00', name: `Participant ${index}` };
@@ -22,6 +22,16 @@ function clientWithPages(pages: { data: unknown; error: unknown; count?: number 
 }
 
 describe('Loading all organizer responses', () => {
+  it('loads every poll page separately from the instrument questionnaire', async () => {
+    const mock = clientWithPages([
+      { data: [{ ...record(3), topics: ['maintenance'], question: '' }], error: null, count: 2 },
+      { data: [{ ...record(2), topics: ['other'], question: 'Mi pregunta' }], error: null, count: 1 },
+    ]);
+    const rows = await loadCharlaResponses(mock.client);
+    expect(rows).toHaveLength(2);
+    expect(rows[1].question).toBe('Mi pregunta');
+    expect(mock.from).toHaveBeenCalledWith('festival_charla');
+  });
   it('loads beyond the first page using both timestamp precision and UUID as the cursor', async () => {
     const first = Array.from({ length: 200 }, (_, index) => record(500 - index));
     const mock = clientWithPages([{ data: first, error: null }, { data: [record(300)], error: null }]);

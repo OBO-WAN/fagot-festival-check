@@ -29,20 +29,29 @@
   } @else if (view() === 'error') {
     <section class="empty-state"><h1>No se pudo abrir el panel.</h1><p class="error-message" role="alert">{{ message() }}</p><button type="button" class="primary-button" (click)="refresh()">Volver a intentar</button></section>
   } @else {
+    @if (tab() !== 'charla') {
     <div class="page-heading"><div><p class="eyebrow">CUESTIONARIO DEL FESTIVAL</p><h1>Respuestas recibidas</h1></div><button type="button" class="quiet-button" (click)="refresh()">Actualizar</button></div>
     <div class="summary-grid" aria-label="Resumen de las respuestas">
       <div class="summary-card"><strong>{{ responses().length }}</strong><span>Respuestas recibidas</span></div>
       <div class="summary-card"><strong>{{ difficultyCount() }}</strong><span>Respuestas con dificultad para tocar</span></div>
       <div class="summary-card"><strong>{{ accessoryCount() }}</strong><span>Respuestas que solicitan accesorios</span></div>
     </div>
+    } @else {
+      <div class="page-heading"><div><p class="eyebrow">ENCUESTA BREVE</p><h1>Intereses para el encuentro</h1></div></div>
+    }
     <div class="view-toolbar">
       <div class="view-tabs" role="group" aria-label="Vista de las respuestas">
         <button type="button" [attr.aria-pressed]="tab() === 'responses'" (click)="tab.set('responses')">Respuestas</button>
         <button type="button" [attr.aria-pressed]="tab() === 'materials'" (click)="tab.set('materials')">Materiales</button>
+        <button type="button" [attr.aria-pressed]="tab() === 'charla'" (click)="tab.set('charla')">Encuentro</button>
       </div>
+      @if (tab() !== 'charla') {
       <button type="button" class="quiet-button" [disabled]="responses().length === 0" (click)="exportCsv(tab())">Exportar {{ tab() === 'responses' ? 'respuestas' : 'materiales' }} (CSV)</button>
+      }
     </div>
-    @if (responses().length === 0) {
+    @if (tab() === 'charla') {
+      <app-charla-results />
+    } @else if (responses().length === 0) {
       <section class="empty-state"><h2>Aún no hay respuestas.</h2><p>Los nuevos envíos aparecerán aquí al actualizar el panel.</p></section>
     } @else if (tab() === 'responses') {
       <p class="section-note">Abre una respuesta para ver todos sus detalles. Las fechas se muestran en la hora local de este dispositivo.</p>
@@ -80,6 +89,6 @@
         @if (unclassifiedCount()) { <p class="section-note">Hay {{ unclassifiedCount() }} solicitudes con un tipo o cantidad no reconocidos. Consulta sus detalles en la vista de respuestas.</p> }
       }
     }
-    <p class="dashboard-note">Los totales incluyen cada envío recibido, también si una persona ha enviado más de una respuesta. El panel muestra una copia de los datos del momento de la última actualización.</p>
+    @if (tab() !== 'charla') { <p class="dashboard-note">Los totales incluyen cada envío recibido, también si una persona ha enviado más de una respuesta. El panel muestra una copia de los datos del momento de la última actualización.</p> }
   }
 </main>

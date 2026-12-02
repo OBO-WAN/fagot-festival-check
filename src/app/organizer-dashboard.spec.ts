@@ -45,6 +45,34 @@ describe('Private organizer dashboard', () => {
     expect(fixture.nativeElement.querySelectorAll('iframe')).toHaveLength(0);
   });
 
+  it('can open the separate poll view even when the original questionnaire has no submissions', async () => {
+    result = Promise.resolve({ data: [], error: null });
+    const fixture = await render();
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('.view-tabs button')) as HTMLButtonElement[];
+    buttons.find(button => button.textContent === 'Encuentro')!.click();
+    fixture.detectChanges();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain('Aún no hay preferencias recibidas');
+    });
+    expect(client.from).toHaveBeenCalledWith('festival_charla');
+    expect(fixture.nativeElement.querySelector('.summary-grid')).toBeNull();
+  });
+
+  it('removes private poll questions when the organizer signs out', async () => {
+    const fixture = await render();
+    result = Promise.resolve({ data: [{ ...row, topics: ['other'], question: 'Private poll question' }], error: null });
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('.view-tabs button')) as HTMLButtonElement[];
+    buttons.find(button => button.textContent === 'Encuentro')!.click();
+    fixture.detectChanges();
+    await vi.waitFor(() => { fixture.detectChanges(); expect(fixture.nativeElement.textContent).toContain('Private poll question'); });
+    fixture.nativeElement.querySelector('.account-bar button').click();
+    await fixture.whenStable(); fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-charla-results')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('Private poll question');
+    expect(fixture.nativeElement.querySelector('#organizer-password')).not.toBeNull();
+  });
+
   it('requires an explicit true authorization result before fetching any answers', async () => {
     client.rpc.mockResolvedValue({ data: 'true', error: null });
     const fixture = await render();
